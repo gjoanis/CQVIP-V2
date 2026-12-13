@@ -4,7 +4,6 @@ import { Link, useParams } from "react-router-dom";
 import { SectionUpload, SectionDownload } from "../components/SectionFiles";
 import { ClientSchedules } from "../components/ClientSchedules";
 import { DataTable } from "../components/DataTable";
-import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
 import type { Client, Project } from "../types";
 
@@ -30,7 +29,6 @@ interface Overview {
 
 export function ClientDetail() {
   const { clientId } = useParams();
-  const { setCurrentProjectId } = useCurrentProject();
   const [newFiles, setNewFiles] = useState<Deliverable[]>([]);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState("");
@@ -86,30 +84,6 @@ export function ClientDetail() {
         </details>
       ))}
       <ClientSchedules key={client.id} clientId={client.id} />
-      {projects.map(p => (
-        <details key={p.id} className="card">
-          <summary>{p.name} · Project information</summary>
-          <h3><Link to={`/projects/${p.id}/dashboard`} onClick={() => setCurrentProjectId(p.id)}>{p.name}</Link></h3>
-          <p>{p.code} · {p.status.replaceAll("_", " ")}</p>
-          {p.description && <p>{p.description}</p>}
-          <p>Start: {p.start_date || "—"} · Target finish: {p.target_end_date || "—"} · Actual finish: {p.actual_end_date || "—"}</p>
-          {p.deliverables.some(item => !item.section || item.section === "General") && <>
-            <h4>Other project records</h4>
-            {p.deliverables.filter(item => !item.section || item.section === "General").map(item =>
-              <p key={item.kind + item.id}>{item.has_file ? <SectionDownload id={item.id} name={item.name} /> : item.name}</p>)}
-          </>}
-          <h4>Activities and milestones</h4>
-          <DataTable rows={p.schedule} rowKey={r => r.kind + r.id} emptyMessage="No schedule entries recorded." columns={[
-            { header: "Activity or milestone", render: r => r.name, sortValue: r => r.name },
-            { header: "Type", render: r => r.kind },
-            { header: "Start", render: r => r.start || "—" },
-            { header: "Planned / due", render: r => r.planned || "—", sortValue: r => r.planned || "9999" },
-            { header: "Finish", render: r => r.finish || "—" },
-            { header: "Actual / completed", render: r => r.actual || "—" },
-            { header: "Status", render: r => r.status.replaceAll("_", " ") },
-          ]} />
-        </details>
-      ))}
     </div>
   );
 }
