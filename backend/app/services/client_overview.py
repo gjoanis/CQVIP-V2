@@ -15,18 +15,46 @@ SYSTEM_SECTIONS = {
     "utility_system": "Utilities",
     "equipment": "Equipment",
     "process": "Process Validation",
-    "computerized_system": "Computerized Systems",
+    "computerized_system": "Computer System Validation",
 }
 SECTION_TERMS = {
     "Facilities": r"\bfacilit(?:y|ies)\b",
     "Utilities": r"\butilit(?:y|ies)\b",
     "Equipment": r"\bequipment\b",
     "Process Validation": r"\b(?:process validation|process performance qualification|ppq)\b",
-    "Computerized Systems": r"\b(?:computerized systems?|computer system validation|csv)\b",
+    "Computer System Validation": r"\b(?:computerized systems?|computer system validation|csv)\b",
 }
 
 
-def deliverable_section(system_types, label):
+DOCUMENT_SECTIONS = {
+    "RDS": "Room Design Specifications (RDS)",
+    "P&ID": "Piping and Instrumentation Diagrams (P&ID)",
+    "CSV": "Computer System Validation",
+    "DS": "Design Specifications",
+    "HDS": "Design Specifications",
+    "SDS": "Design Specifications",
+}
+DOCUMENT_TERMS = {
+    "RDS": r"\b(?:rds|room design spec(?:ification)?s?)\b",
+    "P&ID": r"\b(?:p\s*&\s*ids?|piping (?:and |& )?instrumentation diagrams?)\b",
+    "CSV": r"\b(?:csv|computeri[sz]ed systems? validation|computer systems? validation)\b",
+    "DS": r"\b(?:ds|hds|sds|design spec(?:ification)?s?)\b",
+}
+
+
+def deliverable_section(system_types, label, doc_type=""):
+    kind = doc_type.strip().upper()
+    if kind in {"RDS", "P&ID", "CSV"}:
+        return DOCUMENT_SECTIONS[kind]
+    # Strip the file suffix so a data file ending in .csv is not a validation record.
+    label = re.sub(r"\.(?:docx?|xlsx?|pdf|csv|dwg|dxf)$", "", label, flags=re.I)
+    label = re.sub(r"[_-]+", " ", label)
+    for code, pattern in DOCUMENT_TERMS.items():
+        if re.search(pattern, label, re.I):
+            return DOCUMENT_SECTIONS[code]
+    if kind in DOCUMENT_SECTIONS:
+        return DOCUMENT_SECTIONS[kind]
+
     sections = {SYSTEM_SECTIONS.get(t, "General") for t in system_types}
     if not sections:
         sections = {section for section, term in SECTION_TERMS.items() if re.search(term, label, re.I)}
@@ -93,13 +121,13 @@ def project_details(db: Session, owner_id: str, client_id: str) -> list[ProjectD
         if system_type:
             protocol_systems[project_id, protocol_id].add(system_type)
 
-    def linked_section(record, label):
+    def linked_section(record, label, doc_type=""):
         system_type = systems.get((record.project_id, record.system_id))
-        return deliverable_section([system_type] if system_type else [], label)
+        return deliverable_section([system_type] if system_type else [], label, doc_type)
 
     for d in records(Document):
         details[d.project_id].deliverables.append(Deliverable(
-            section=linked_section(d, d.name), id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
+            section=linked_section(d, d.name, d.doc_type), id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
     for r in records(Report):
         details[r.project_id].deliverables.append(Deliverable(
             section=deliverable_section([], r.title), id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))

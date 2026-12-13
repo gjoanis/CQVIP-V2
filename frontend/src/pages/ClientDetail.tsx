@@ -6,7 +6,7 @@ import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
 import type { Client, Project } from "../types";
 
-const sections = ["Facilities", "Utilities", "Equipment", "Process Validation", "Computerized Systems", "General"];
+const sections = ["Facilities", "Utilities", "Equipment", "Process Validation", "Design Specifications", "Room Design Specifications (RDS)", "Piping and Instrumentation Diagrams (P&ID)", "Computer System Validation", "General"];
 
 interface Deliverable {
   section?: string;
@@ -64,7 +64,7 @@ export function ClientDetail() {
           <h4>Deliverables</h4>
           {sections.map(section => {
             const rows = p.deliverables.filter(item => (item.section || "General") === section);
-            if (rows.length === 0 && ["General", "Computerized Systems"].includes(section)) return null;
+            if (rows.length === 0 && section === "General") return null;
             return (
               <section key={section}>
                 <h5>{section} ({rows.length})</h5>
