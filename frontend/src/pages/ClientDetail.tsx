@@ -7,7 +7,19 @@ import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
 import type { Client, Project } from "../types";
 
-const sections = ["Facilities", "Utilities", "Equipment", "Process Validation", "Design Specifications", "Room Design Specifications (RDS)", "Piping and Instrumentation Diagrams (P&ID)", "Computer System Validation", "Process FMEA (pFMEA)", "System Impact Assessment (SIA)", "General"];
+const sections = [
+  "Design Specifications",
+  "Room Design Specifications (RDS)",
+  "Piping and Instrumentation Diagrams (P&ID)",
+  "System Impact Assessment (SIA)",
+  "Process FMEA (pFMEA)",
+  "Facilities",
+  "Utilities",
+  "Equipment",
+  "Computer System Validation",
+  "Process Validation",
+  "General",
+];
 
 interface Deliverable {
   section?: string;
