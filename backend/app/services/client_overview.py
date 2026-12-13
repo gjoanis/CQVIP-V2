@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Deadline, Document, FmeaAnalysis, Milestone, ProjectPhase, Protocol, Report, Requirement, System, Traceability, ValidationActivity
+from app.models.document import SectionFile
 from app.repositories.project_repository import ProjectRepository
 
 
@@ -64,6 +65,7 @@ def deliverable_section(system_types, label, doc_type=""):
 
 
 class Deliverable(BaseModel):
+    has_file: bool = False
     section: str
     id: str
     name: str
@@ -127,9 +129,10 @@ def project_details(db: Session, owner_id: str, client_id: str) -> list[ProjectD
         system_type = systems.get((record.project_id, record.system_id))
         return deliverable_section([system_type] if system_type else [], label, doc_type)
 
-    for d in records(Document):
+    documents = select(Document, SectionFile.section).outerjoin(Document.section_file).where(Document.project_id.in_(ids))
+    for d, assigned_section in db.execute(documents):
         details[d.project_id].deliverables.append(Deliverable(
-            section=linked_section(d, d.name, d.doc_type), id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
+            section=assigned_section or linked_section(d, d.name, d.doc_type), has_file=assigned_section is not None, id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
     for r in records(Report):
         details[r.project_id].deliverables.append(Deliverable(
             section=deliverable_section([], r.title), id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))

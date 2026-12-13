@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, LargeBinary, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, IDMixin, TimestampMixin
@@ -23,3 +23,13 @@ class Document(Base, IDMixin, TimestampMixin):
     status: Mapped[DocumentStatus] = mapped_column(default=DocumentStatus.DRAFT)
 
     requirements: Mapped[list["Requirement"]] = relationship(back_populates="document")
+
+    section_file: Mapped[Optional["SectionFile"]] = relationship(cascade="all, delete-orphan")
+
+
+class SectionFile(Base):
+    __tablename__ = "document_section_files"
+
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
+    section: Mapped[str] = mapped_column(String(100))
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)

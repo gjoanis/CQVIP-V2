@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { SectionUpload, SectionDownload } from "../components/SectionFiles";
 import { DataTable } from "../components/DataTable";
 import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
@@ -10,6 +11,7 @@ const sections = ["Facilities", "Utilities", "Equipment", "Process Validation", 
 
 interface Deliverable {
   section?: string;
+  has_file?: boolean;
   id: string; name: string; kind: string; status: string; reference: string; activity: string;
 }
 interface ScheduleEntry {
@@ -64,12 +66,20 @@ export function ClientDetail() {
           <h4>Deliverables</h4>
           {sections.map(section => {
             const rows = p.deliverables.filter(item => (item.section || "General") === section);
-            if (rows.length === 0 && section === "General") return null;
             return (
               <section key={section}>
                 <h5>{section} ({rows.length})</h5>
+                <SectionUpload projectId={p.id} section={section} onSaved={doc => {
+                  const deliverable = { id: doc.id, name: doc.name, kind: "Document", status: doc.status,
+                    section, has_file: true, reference: `${doc.doc_type} · v${doc.version}`, activity: "" };
+                  setOverview(current => current && ({
+                    ...current, projects: current.projects.map(project => project.id === p.id
+                      ? { ...project, deliverables: [...project.deliverables, deliverable].sort((a, b) => a.name.localeCompare(b.name)) }
+                      : project),
+                  }));
+                }} />
                 <DataTable rows={rows} rowKey={r => r.kind + r.id} emptyMessage="No deliverables recorded in this section." columns={[
-                  { header: "Deliverable", render: r => r.name, sortValue: r => r.name },
+                  { header: "Deliverable", render: r => r.has_file ? <SectionDownload id={r.id} name={r.name} /> : r.name, sortValue: r => r.name },
                   { header: "Type", render: r => r.kind },
                   { header: "Status", render: r => r.status.replaceAll("_", " ") },
                   { header: "Reference", render: r => r.reference || "—" },
