@@ -38,3 +38,4 @@ def init_db() -> None:
 
     Base.metadata.create_all(bind=engine)
     _add_column_if_missing("projects", "owner_id", "VARCHAR(32)")
+    _add_column_if_missing("document_templates", "location", "VARCHAR(64)")

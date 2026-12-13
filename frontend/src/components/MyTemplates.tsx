@@ -1,23 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { api, downloadFile } from "../services/apiClient";
+import { useState, type FormEvent } from "react";
+import { api } from "../services/apiClient";
 
-interface Template { id: string; title: string; filename: string }
+export interface Template { id: string; title: string; filename: string; location: string | null }
 
-export function MyTemplates() {
-  const [templates, setTemplates] = useState<Template[]>([]);
-  const [loading, setLoading] = useState(true);
+export function MyTemplates({ locations, onAdded }: { locations: string[]; onAdded: (item: Template) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  useEffect(() => {
-    let active = true;
-    api.get<Template[]>("/document-templates")
-      .then(rows => { if (active) setTemplates(rows); })
-      .catch(err => { if (active) setError(err.message || "Could not load templates."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -26,7 +15,7 @@ export function MyTemplates() {
     setStatus("");
     try {
       const template = await api.upload<Template>("/document-templates", new FormData(form));
-      setTemplates(rows => [...rows, template].sort((a, b) => a.title.localeCompare(b.title)));
+      onAdded(template);
       form.reset();
       setStatus(`Added ${template.title}.`);
     } catch (err) {
@@ -40,15 +29,13 @@ export function MyTemplates() {
     <form className="form-inline" onSubmit={add}>
       <label className="form-row">Template name (optional)<input name="title" maxLength={255} /></label>
       <label className="form-row">Template file (up to 32 MB)<input name="file" type="file" required /></label>
-      <button className="btn" disabled={busy || loading}>{busy ? "Adding…" : "Add template"}</button>
+      <label className="form-row">Location<select name="location" defaultValue="" required>
+        <option value="" disabled>Select a location</option>
+        {locations.map(name => <option key={name}>{name}</option>)}
+      </select></label>
+      <button className="btn" disabled={busy}>{busy ? "Adding…" : "Add template"}</button>
     </form>
     {error && <p role="alert">{error}</p>}
-    <p role="status">{loading ? "Loading templates…" : status}</p>
-    {!!templates.length && <ul>{templates.map(template => <li key={template.id}>
-      <button className="btn-link" onClick={async () => {
-        try { await downloadFile(`/document-templates/${template.id}/download`, template.filename); }
-        catch { setError("Could not download the template."); }
-      }}>{template.title}</button>
-    </li>)}</ul>}
+    <p role="status">{status}</p>
   </section>;
 }

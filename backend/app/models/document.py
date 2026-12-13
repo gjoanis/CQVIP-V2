@@ -40,5 +40,6 @@ class DocumentTemplate(Base, IDMixin, TimestampMixin):
 
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     title: Mapped[str] = mapped_column(String(255))
+    location: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     filename: Mapped[str] = mapped_column(String(255))
     content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
