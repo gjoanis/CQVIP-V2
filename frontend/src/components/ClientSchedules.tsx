@@ -76,9 +76,9 @@ function ScheduleRow({ projectId, section, axis, color, onSave }: {
   return <><tr>
     <th scope="row" className="schedule-name" style={{borderLeftColor: color}}>
       {section.tasks?.length ? <button className="schedule-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? "▾" : "▸"} {section.name}</button> : section.name}</th><td>{dateCell("start")}</td>
-    <td>{days !== null && days > 0 ? `${days} ${days === 1 ? "day" : "days"}` : "—"}</td>
-    <td>{dateCell("deadline")}</td>
+        {expanded ? "▾" : "▸"} {section.name}</button> : section.name}</th><td data-label="Start">{dateCell("start")}</td>
+    <td data-label="Days">{days !== null && days > 0 ? `${days} ${days === 1 ? "day" : "days"}` : "—"}</td>
+    <td data-label="Deadline">{dateCell("deadline")}</td>
     <td>{draft ? <>
       <button className="btn-link" disabled={busy || (days !== null && days < 1)} onClick={save}>Save</button>
       <button className="btn-link" disabled={busy} onClick={() => { setDraft(null); setError(""); }}>Cancel</button>
@@ -90,8 +90,8 @@ function ScheduleRow({ projectId, section, axis, color, onSave }: {
   {expanded && section.tasks?.map((task, index) => {
     const days = duration(task);
     return <tr key={task.id + index} className="schedule-task"><th scope="row">{task.name}</th>
-      <td>{task.start || "—"}</td><td>{days && days > 0 ? `${days} ${days === 1 ? "day" : "days"}` : "—"}</td>
-      <td>{task.deadline || "—"}</td><td></td><Timeline dates={task} axis={axis} color={color} /></tr>;
+      <td data-label="Start">{task.start || "—"}</td><td data-label="Days">{days && days > 0 ? `${days} ${days === 1 ? "day" : "days"}` : "—"}</td>
+      <td data-label="Deadline">{task.deadline || "—"}</td><td></td><Timeline dates={task} axis={axis} color={color} /></tr>;
   })}</>;
 }
 
