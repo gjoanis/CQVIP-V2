@@ -1,4 +1,3 @@
-import { ClientSchedules } from "../components/ClientSchedules";
 import { Link } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -87,7 +86,10 @@ export function Clients() {
           rowKey={(c) => c.id}
           emptyMessage="No clients yet — add one above."
           columns={[
-            { header: "Name", render: (c) => <Link to={`/clients/${c.id}`}>{c.name}</Link>, sortValue: (c) => c.name },
+            { header: "Name", render: (c) => <div>
+              <Link to={`/clients/${c.id}`}>{c.name}</Link>
+              <div><Link to={`/clients/${c.id}#schedule`} aria-label={`Schedule for ${c.name}`}>Schedule</Link></div>
+            </div>, sortValue: (c) => c.name },
             { header: "Industry", render: (c) => c.industry || "—", sortValue: (c) => c.industry },
             { header: "Contact", render: (c) => c.contact_email || "—", sortValue: (c) => c.contact_email },
             {
@@ -111,7 +113,6 @@ export function Clients() {
           ]}
         />
       )}
-      <ClientSchedules />
     </div>
   );
 }
