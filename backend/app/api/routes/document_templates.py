@@ -16,7 +16,8 @@ router = APIRouter(prefix="/document-templates", tags=["document templates"])
 MAX_BYTES = 32 * 1024 * 1024
 
 
-Location = Literal["Planning", "Equipment validation", "Risk analysis and traceability", "SOPs & Work Instructions"]
+Location = Literal["Planning", "Equipment validation", "Risk analysis and traceability", "SOPs & Work Instructions",
+                   "Cleaning Validation", "Process Validation"]
 
 
 class TemplateLocation(BaseModel):

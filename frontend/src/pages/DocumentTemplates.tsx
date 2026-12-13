@@ -21,6 +21,8 @@ const groups = [
     ["Traceability Matrix", "traceability-matrix.xlsx", "/traceability"],
   ] },
   { title: "SOPs & Work Instructions", templates: [] },
+  { title: "Cleaning Validation", templates: [] },
+  { title: "Process Validation", templates: [] },
 ];
 
 const locations = groups.map(group => group.title);
