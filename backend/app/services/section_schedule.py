@@ -29,6 +29,7 @@ def portfolio(db: Session, owner_id: str):
                                     client_name=client_name, dates={})
     if not projects:
         return []
+    tasks = {}
     explicit = {}
     for model, label, start, due in (
         (ProjectPhase, ProjectPhase.name, ProjectPhase.start_date, ProjectPhase.end_date),
@@ -42,6 +43,7 @@ def portfolio(db: Session, owner_id: str):
             if model is ProjectPhase and record_id == phase_id(pid, section):
                 explicit[pid, section] = (begin, finish)
                 continue
+            tasks.setdefault((pid, section), []).append(dict(id=record_id, name=name, start=begin, deadline=finish))
             dates = projects[pid]["dates"]
             first, last = dates.get(section, (None, None))
             dates[section] = (min(filter(None, (begin, first)), default=None),
@@ -51,7 +53,8 @@ def portfolio(db: Session, owner_id: str):
         project["sections"] = []
         for section in SECTIONS:
             start, deadline = explicit.get((pid, section), dates.get(section, (None, None)))
-            project["sections"].append(dict(name=section, start=start, deadline=deadline))
+            project["sections"].append(dict(name=section, start=start, deadline=deadline,
+                tasks=sorted(tasks.get((pid, section), []), key=lambda task: (task["start"] or task["deadline"] or date.max, task["name"]))))
     return list(projects.values())
 
 

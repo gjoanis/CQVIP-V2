@@ -1,0 +1,17 @@
+.schedule-scroll { overflow-x: auto; max-width: 100%; }
+.schedule-grid { width: 100%; border-spacing: 0; font-size: .83rem; }
+.schedule-grid th, .schedule-grid td { padding: .5rem; border-bottom: 1px solid #dbe2e8; text-align: left; }
+.schedule-grid thead th { background: #edf2f6; color: #273c4a; }
+.schedule-grid tr > :first-child { position: sticky; left: 0; z-index: 1; background: #f8fafc; color: #233744; min-width: 9rem; max-width: 15rem; }
+.schedule-grid tbody .schedule-name { border-left: 4px solid; }
+.schedule-grid td { white-space: nowrap; }
+.schedule-axis { min-width: 25rem; width: 50%; }
+.schedule-grid .schedule-axis { padding: 0; }
+.schedule-axis div { display: flex; }
+.schedule-axis span { flex: 1; padding: .3rem; border-left: 1px solid #cbd6df; font-size: .72rem; }
+.schedule-toggle { font: inherit; font-weight: 600; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.schedule-grid .schedule-track { position: relative; padding: 0; background-image: linear-gradient(to right,#ced9e1 1px,transparent 1px); }
+.schedule-bar,.schedule-point { position: absolute; top: 50%; transform: translateY(-50%); height: .8rem; min-width: 2px; border-radius: 2px; }
+.schedule-point { width: .55rem; height: .55rem; transform: translateY(-50%) rotate(45deg); }
+.schedule-task th { padding-left: 1.6rem; font-weight: normal; }
+.schedule-task .schedule-bar { height: .55rem; }
