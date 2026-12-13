@@ -36,6 +36,8 @@ SECTION_TERMS = {
 
 
 DOCUMENT_SECTIONS = {
+    "SOP": "SOPs & Work Instructions",
+    "WORK_INSTRUCTION": "SOPs & Work Instructions",
     "SIA": "System Impact Assessment (SIA)",
     "PFMEA": "Process FMEA (pFMEA)",
     "RDS": "Room Design Specifications (RDS)",
@@ -46,6 +48,7 @@ DOCUMENT_SECTIONS = {
     "SDS": "Design Specifications",
 }
 DOCUMENT_TERMS = {
+    "SOP": r"\b(?:sops?|standard operating procedures?|wis?|work instructions?)\b",
     "SIA": r"\b(?:sias?|system impact assessments?)\b",
     "PFMEA": r"\b(?:p\s*fmeas?|process fmeas?|process failure modes? (?:and |& )?effects? analys(?:is|es))\b",
     "RDS": r"\b(?:rds|room design spec(?:ification)?s?)\b",
@@ -56,7 +59,9 @@ DOCUMENT_TERMS = {
 
 
 def deliverable_section(system_types, label, doc_type=""):
-    kind = doc_type.strip().upper()
+    kind = doc_type.strip().upper().replace(" ", "_")
+    if kind in {"SOP", "SOPS", "WI", "WORK_INSTRUCTION", "WORK_INSTRUCTIONS", "STANDARD_OPERATING_PROCEDURE"}:
+        return DOCUMENT_SECTIONS["SOP"]
     if kind in {"RDS", "P&ID", "CSV", "PFMEA", "SIA"}:
         return DOCUMENT_SECTIONS[kind]
     # Strip the file suffix so a data file ending in .csv is not a validation record.

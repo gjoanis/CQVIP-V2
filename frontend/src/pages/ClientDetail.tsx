@@ -17,6 +17,7 @@ const sections = [
   "Equipment",
   "Computer System Validation",
   "Process Validation",
+  "SOPs & Work Instructions",
   "General",
 ];
 
