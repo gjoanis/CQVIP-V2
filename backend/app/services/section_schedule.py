@@ -19,12 +19,15 @@ def phase_id(project_id: str, section: str) -> str:
     return str(uuid5(NAMESPACE_URL, f"cqvip:section-schedule:{project_id}:{section}"))
 
 
-def portfolio(db: Session, owner_id: str):
+def portfolio(db: Session, owner_id: str, client_id: str | None = None):
     projects = {}
-    for project, client_name in db.execute(
+    query = (
         select(Project, Client.name).join(Client, Project.client_id == Client.id)
         .where(Project.owner_id == owner_id).order_by(Client.name, Project.name, Project.id)
-    ):
+    )
+    if client_id is not None:
+        query = query.where(Project.client_id == client_id)
+    for project, client_name in db.execute(query):
         projects[project.id] = dict(id=project.id, name=project.name, client_id=project.client_id,
                                     client_name=client_name, dates={})
     if not projects:

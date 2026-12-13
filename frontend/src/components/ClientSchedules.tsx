@@ -95,16 +95,17 @@ function ScheduleRow({ projectId, section, axis, color, onSave }: {
   })}</>;
 }
 
-export function ClientSchedules() {
+export function ClientSchedules({ clientId }: { clientId?: string }) {
   const [projects, setProjects] = useState<ProjectSchedule[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    api.get<ProjectSchedule[]>("/clients/schedules/portfolio")
+    const query = clientId ? "?client_id=" + encodeURIComponent(clientId) : "";
+    api.get<ProjectSchedule[]>("/clients/schedules/portfolio" + query)
       .then(data => { if (active) setProjects(data); })
       .catch(err => { if (active) setError(err.message || "Could not load schedules."); });
     return () => { active = false; };
-  }, []);
+  }, [clientId]);
   return <section>
     <h2>Deliverables schedule</h2>
     {error ? <p role="alert">{error}</p> : !projects ? <p>Loading schedules…</p> :
@@ -112,7 +113,7 @@ export function ClientSchedules() {
       projects.map(project => {
         const axis = timeAxis(project.sections);
         return <section className="card" key={project.id}>
-          <h3><Link to={`/clients/${project.client_id}`}>{project.client_name}</Link> · {project.name}</h3>
+          <h3>{!clientId && <><Link to={`/clients/${project.client_id}`}>{project.client_name}</Link> · </>}{project.name}</h3>
           <div className="schedule-scroll" role="region" aria-label={`${project.name} Gantt schedule`} tabIndex={0}>
             <table className="schedule-grid"><thead><tr><th>Deliverable section</th><th>Planned start</th>
               <th>Calendar days</th><th>Deadline</th><th>Actions</th>

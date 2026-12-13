@@ -71,8 +71,8 @@ class SectionDates(BaseModel):
 
 
 @router.get("/schedules/portfolio")
-def client_schedules(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return portfolio(db, user.id)
+def client_schedules(client_id: str | None = None, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return portfolio(db, user.id, client_id)
 
 
 @router.put("/schedules/{project_id}", status_code=204)

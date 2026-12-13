@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { SectionUpload, SectionDownload } from "../components/SectionFiles";
+import { ClientSchedules } from "../components/ClientSchedules";
 import { DataTable } from "../components/DataTable";
 import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
@@ -67,6 +68,7 @@ export function ClientDetail() {
         <dt>Address</dt><dd>{client.address || "—"}</dd>
         <dt>Notes</dt><dd style={{ whiteSpace: "pre-wrap" }}>{client.notes || "—"}</dd>
       </dl>
+      <ClientSchedules key={client.id} clientId={client.id} />
       <h2>Projects ({projects.length})</h2>
       {projects.length === 0 && <p className="empty-state">No projects available for this client.</p>}
       {projects.map(p => (
@@ -100,7 +102,7 @@ export function ClientDetail() {
               </section>
             );
           })}
-          <h4>Deliverables schedule</h4>
+          <h4>Activities and milestones</h4>
           <DataTable rows={p.schedule} rowKey={r => r.kind + r.id} emptyMessage="No schedule entries recorded." columns={[
             { header: "Activity or milestone", render: r => r.name, sortValue: r => r.name },
             { header: "Type", render: r => r.kind },
