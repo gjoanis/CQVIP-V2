@@ -10,7 +10,7 @@ from app.api.deps import get_current_user, get_db, require_document_owner, requi
 from app.config import get_settings
 from app.models.document import Document, SectionFile
 from app.models.user import User
-from app.services.client_overview import DOCUMENT_SECTIONS, SYSTEM_SECTIONS
+from app.services.client_overview import DOCUMENT_SECTIONS, SYSTEM_SECTIONS, canonical_section
 from app.services.document_service import DocumentService
 from app.workflows.document_processing import extract_requirements_from_document, process_uploaded_document
 
@@ -66,6 +66,7 @@ async def upload_section_file(
     section: str, file: UploadFile, project_id: str = Depends(require_project_owner),
     user: User = Depends(get_current_user), db: Session = Depends(get_db),
 ):
+    section = canonical_section(section)
     if section not in {*SYSTEM_SECTIONS.values(), *DOCUMENT_SECTIONS.values(), "General"}:
         raise HTTPException(422, "Select a valid deliverable section.")
     name = PurePath((file.filename or "").replace("\\", "/")).name

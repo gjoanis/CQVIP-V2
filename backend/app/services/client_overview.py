@@ -11,16 +11,24 @@ from app.models.document import SectionFile
 from app.repositories.project_repository import ProjectRepository
 
 
+FACILITIES_AND_UTILITIES = "Facilities & Utilities"
+
+
+def canonical_section(section: str | None) -> str | None:
+    if section in {"Facilities", "Utilities"}:
+        return FACILITIES_AND_UTILITIES
+    return section
+
+
 SYSTEM_SECTIONS = {
-    "facility_system": "Facilities",
-    "utility_system": "Utilities",
+    "facility_system": FACILITIES_AND_UTILITIES,
+    "utility_system": FACILITIES_AND_UTILITIES,
     "equipment": "Equipment",
     "process": "Process Validation",
     "computerized_system": "Computer System Validation",
 }
 SECTION_TERMS = {
-    "Facilities": r"\bfacilit(?:y|ies)\b",
-    "Utilities": r"\butilit(?:y|ies)\b",
+    FACILITIES_AND_UTILITIES: r"\b(?:facilit(?:y|ies)|utilit(?:y|ies))\b",
     "Equipment": r"\bequipment\b",
     "Process Validation": r"\b(?:process validation|process performance qualification|ppq)\b",
     "Computer System Validation": r"\b(?:computerized systems?|computer system validation|csv)\b",
@@ -134,7 +142,7 @@ def project_details(db: Session, owner_id: str, client_id: str) -> list[ProjectD
     documents = select(Document, SectionFile.section).outerjoin(Document.section_file).where(Document.project_id.in_(ids))
     for d, assigned_section in db.execute(documents):
         details[d.project_id].deliverables.append(Deliverable(
-            section=assigned_section or linked_section(d, d.name, d.doc_type), has_file=assigned_section is not None, id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
+            section=canonical_section(assigned_section) or linked_section(d, d.name, d.doc_type), has_file=assigned_section is not None, id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
     for r in records(Report):
         details[r.project_id].deliverables.append(Deliverable(
             section=deliverable_section([], r.title), id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))
