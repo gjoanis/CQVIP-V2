@@ -28,6 +28,7 @@ SECTION_TERMS = {
 
 
 DOCUMENT_SECTIONS = {
+    "SIA": "System Impact Assessment (SIA)",
     "PFMEA": "Process FMEA (pFMEA)",
     "RDS": "Room Design Specifications (RDS)",
     "P&ID": "Piping and Instrumentation Diagrams (P&ID)",
@@ -37,6 +38,7 @@ DOCUMENT_SECTIONS = {
     "SDS": "Design Specifications",
 }
 DOCUMENT_TERMS = {
+    "SIA": r"\b(?:sias?|system impact assessments?)\b",
     "PFMEA": r"\b(?:p\s*fmeas?|process fmeas?|process failure modes? (?:and |& )?effects? analys(?:is|es))\b",
     "RDS": r"\b(?:rds|room design spec(?:ification)?s?)\b",
     "P&ID": r"\b(?:p\s*&\s*ids?|piping (?:and |& )?instrumentation diagrams?)\b",
@@ -47,7 +49,7 @@ DOCUMENT_TERMS = {
 
 def deliverable_section(system_types, label, doc_type=""):
     kind = doc_type.strip().upper()
-    if kind in {"RDS", "P&ID", "CSV", "PFMEA"}:
+    if kind in {"RDS", "P&ID", "CSV", "PFMEA", "SIA"}:
         return DOCUMENT_SECTIONS[kind]
     # Strip the file suffix so a data file ending in .csv is not a validation record.
     label = re.sub(r"\.(?:docx?|xlsx?|pdf|csv|dwg|dxf)$", "", label, flags=re.I)
