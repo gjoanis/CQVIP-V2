@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_user, get_db, require_project_owner
 from app.models.user import User
 from app.services.client_overview import ProjectDetail, project_details
+from app.services.section_schedule import SECTIONS, portfolio, save_dates
 from app.services.client_service import ClientService
 
 router = APIRouter(prefix="/clients", tags=["clients"])
@@ -59,3 +62,24 @@ class ClientOverview(BaseModel):
 def client_overview(client_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     client = ClientService(db).get(client_id)
     return ClientOverview(client=ClientOut.model_validate(client), projects=project_details(db, user.id, client_id))
+
+
+class SectionDates(BaseModel):
+    name: str
+    start: date | None
+    deadline: date | None
+
+
+@router.get("/schedules/portfolio")
+def client_schedules(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return portfolio(db, user.id)
+
+
+@router.put("/schedules/{project_id}", status_code=204)
+def update_section_dates(payload: SectionDates, project_id: str = Depends(require_project_owner),
+                         db: Session = Depends(get_db)):
+    if payload.name not in SECTIONS:
+        raise HTTPException(422, "Unknown deliverable section.")
+    if payload.start and payload.deadline and payload.deadline < payload.start:
+        raise HTTPException(422, "Deadline must be on or after the start date.")
+    save_dates(db, project_id, payload.name, payload.start, payload.deadline)

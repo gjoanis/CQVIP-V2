@@ -1,3 +1,4 @@
+import { ClientSchedules } from "../components/ClientSchedules";
 import { Link } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -110,6 +111,7 @@ export function Clients() {
           ]}
         />
       )}
+      <ClientSchedules />
     </div>
   );
 }
