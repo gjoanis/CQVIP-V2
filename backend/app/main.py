@@ -14,6 +14,7 @@ from app.api.routes import (
     document_templates,
     fmea,
     knowledge_library,
+    intake,
     notifications,
     project_dashboard,
     project_workspace,
@@ -115,6 +116,7 @@ app.include_router(traceability.router)
 app.include_router(validation_activities.router)
 app.include_router(reports.router)
 app.include_router(knowledge_library.router)
+app.include_router(intake.router)
 app.include_router(administration.router)
 app.include_router(users.router)
 app.include_router(notifications.router)

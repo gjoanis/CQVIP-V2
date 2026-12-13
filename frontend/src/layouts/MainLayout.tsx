@@ -58,6 +58,7 @@ function SidebarNavigation() {
       {!projects.length && <small className="sidebar-status">{loading ? "Loading projects…" : "No projects yet."}</small>}
     </MenuBranch>
     <div className="sidebar-group-header">Validation</div>
+    <MenuLink to="/intake" label="Client File Intake" />
     <MenuBranch to="/templates" label="Document Templates">
       {templateCategories.map(c => <MenuLink key={c.slug} to={`/templates/${c.slug}`} label={c.title} child />)}
     </MenuBranch>

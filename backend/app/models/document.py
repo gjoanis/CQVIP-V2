@@ -43,3 +43,14 @@ class DocumentTemplate(Base, IDMixin, TimestampMixin):
     location: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     filename: Mapped[str] = mapped_column(String(255))
     content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
+class IntakeFile(Base, IDMixin, TimestampMixin):
+    __tablename__ = "client_intake_files"
+
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    client_id: Mapped[str] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    preview: Mapped[str] = mapped_column(String(1200))
+    suggestion: Mapped[str] = mapped_column(String(100))
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)

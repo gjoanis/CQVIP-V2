@@ -6,6 +6,7 @@ import { AuthLayout } from "./layouts/AuthLayout";
 import { MainLayout } from "./layouts/MainLayout";
 import { Administration } from "./pages/Administration";
 import { ClientDetail } from "./pages/ClientDetail";
+import { ClientIntake } from "./pages/ClientIntake";
 import { Clients } from "./pages/Clients";
 import { DocumentView } from "./pages/DocumentView";
 import { DocumentTemplates } from "./pages/DocumentTemplates";
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="workspace" element={<ProjectWorkspace />} />
           <Route path="systems" element={<Systems />} />
           <Route path="documents" element={<Documents />} />
+          <Route path="intake" element={<ClientIntake />} />
           <Route path="templates/:category?" element={<DocumentTemplates />} />
           <Route path="documents/:id" element={<DocumentView />} />
           <Route path="requirements" element={<Requirements />} />
