@@ -29,14 +29,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Validation",
     items: [
-      { to: "/documents", label: "Documents" },
       { to: "/templates", label: "Document Templates" },
       { to: "/requirements", label: "Requirements" },
-      { to: "/risks", label: "Risk Register" },
-      { to: "/fmea", label: "Process FMEA" },
-      { to: "/traceability", label: "Traceability Matrix" },
-      { to: "/validation", label: "Validation Activities" },
-      { to: "/reports", label: "Reports" },
     ],
   },
   {

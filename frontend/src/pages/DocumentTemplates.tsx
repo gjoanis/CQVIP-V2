@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const groups = [
   { title: "Planning", templates: [
     ["Master Validation Plan (MVP)", "master-validation-plan.docx"],
@@ -30,6 +32,20 @@ export function DocumentTemplates() {
           </ul>
         </section>
       ))}
+      <section>
+        <h2>Risk analysis and traceability</h2>
+        <ul>
+          {[
+            ["Process FMEA (pFMEA)", "process-pfmea.xlsx", "/fmea"],
+            ["Traceability Matrix", "traceability-matrix.xlsx", "/traceability"],
+          ].map(([label, file, path]) => (
+            <li key={file}>
+              <a href={`/validation-templates/${file}`} download>{label} (Excel)</a>
+              {" · "}<Link to={path} aria-label={`Open ${label} in CQVIP`}>Open in CQVIP</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
