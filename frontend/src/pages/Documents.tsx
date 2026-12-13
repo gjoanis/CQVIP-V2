@@ -16,6 +16,7 @@ const DOC_TYPES = [
   "RDS",
   "P&ID",
   "CSV",
+  "pFMEA",
   "FAT",
   "SAT",
   "IQ",

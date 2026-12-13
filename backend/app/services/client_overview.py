@@ -27,6 +27,7 @@ SECTION_TERMS = {
 
 
 DOCUMENT_SECTIONS = {
+    "PFMEA": "Process FMEA (pFMEA)",
     "RDS": "Room Design Specifications (RDS)",
     "P&ID": "Piping and Instrumentation Diagrams (P&ID)",
     "CSV": "Computer System Validation",
@@ -35,6 +36,7 @@ DOCUMENT_SECTIONS = {
     "SDS": "Design Specifications",
 }
 DOCUMENT_TERMS = {
+    "PFMEA": r"\b(?:p\s*fmeas?|process fmeas?|process failure modes? (?:and |& )?effects? analys(?:is|es))\b",
     "RDS": r"\b(?:rds|room design spec(?:ification)?s?)\b",
     "P&ID": r"\b(?:p\s*&\s*ids?|piping (?:and |& )?instrumentation diagrams?)\b",
     "CSV": r"\b(?:csv|computeri[sz]ed systems? validation|computer systems? validation)\b",
@@ -44,7 +46,7 @@ DOCUMENT_TERMS = {
 
 def deliverable_section(system_types, label, doc_type=""):
     kind = doc_type.strip().upper()
-    if kind in {"RDS", "P&ID", "CSV"}:
+    if kind in {"RDS", "P&ID", "CSV", "PFMEA"}:
         return DOCUMENT_SECTIONS[kind]
     # Strip the file suffix so a data file ending in .csv is not a validation record.
     label = re.sub(r"\.(?:docx?|xlsx?|pdf|csv|dwg|dxf)$", "", label, flags=re.I)
@@ -132,7 +134,7 @@ def project_details(db: Session, owner_id: str, client_id: str) -> list[ProjectD
         details[r.project_id].deliverables.append(Deliverable(
             section=deliverable_section([], r.title), id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))
     for f in records(FmeaAnalysis):
-        details[f.project_id].deliverables.append(Deliverable(section=linked_section(f, f.title), id=f.id, name=f.title, kind="FMEA", status=f.status))
+        details[f.project_id].deliverables.append(Deliverable(section=DOCUMENT_SECTIONS["PFMEA"], id=f.id, name=f.title, kind="FMEA", status=f.status))
     protocols = select(Protocol, ValidationActivity).join(Protocol.validation_activity).where(ValidationActivity.project_id.in_(ids))
     for p, activity in db.execute(protocols):
         details[activity.project_id].deliverables.append(Deliverable(
