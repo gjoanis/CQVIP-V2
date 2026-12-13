@@ -8,6 +8,7 @@ import { Administration } from "./pages/Administration";
 import { Clients } from "./pages/Clients";
 import { Dashboard } from "./pages/Dashboard";
 import { DocumentView } from "./pages/DocumentView";
+import { DocumentTemplates } from "./pages/DocumentTemplates";
 import { Documents } from "./pages/Documents";
 import { FmeaWorksheet } from "./pages/FmeaWorksheet";
 import { KnowledgeLibrary } from "./pages/KnowledgeLibrary";
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="workspace" element={<ProjectWorkspace />} />
           <Route path="systems" element={<Systems />} />
           <Route path="documents" element={<Documents />} />
+          <Route path="templates" element={<DocumentTemplates />} />
           <Route path="documents/:id" element={<DocumentView />} />
           <Route path="requirements" element={<Requirements />} />
           <Route path="requirements/:id" element={<RequirementWorkspace />} />

@@ -99,6 +99,7 @@ export function Documents() {
     <div>
       <div className="page-header">
         <h1>Documents — {currentProject.name}</h1>
+        <Link className="btn" to="/templates">New document from template</Link>
       </div>
       {error && <div className="page-error">{error}</div>}
 
