@@ -5,7 +5,6 @@ import { SectionUpload, SectionDownload } from "../components/SectionFiles";
 import { ClientSchedules } from "../components/ClientSchedules";
 import { DataTable } from "../components/DataTable";
 import { useCurrentProject } from "../hooks/useCurrentProject";
-import { projectsApi } from "../services/api";
 import { api } from "../services/apiClient";
 import type { Client, Project } from "../types";
 
@@ -41,40 +40,9 @@ interface Overview {
   })[];
 }
 
-function FirstProject({ client, onCreated }: { client: Client; onCreated: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const { refreshProjects } = useCurrentProject();
-  return <section className="card">
-    <h2 id="schedule">Deliverables schedule</h2>
-    <p>Create a project for {client.name} to start its schedule.</p>
-    <form className="form-inline" onSubmit={async event => {
-      event.preventDefault();
-      if (busy) return;
-      const data = new FormData(event.currentTarget);
-      setBusy(true);
-      setError("");
-      try {
-        await projectsApi.create({ client_id: client.id, name: String(data.get("name")).trim(), code: String(data.get("code")).trim() });
-        onCreated();
-        void refreshProjects();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not create project.");
-        setBusy(false);
-      }
-    }}>
-      <label className="form-row">Project name<input name="name" required pattern=".*\S.*" maxLength={255} /></label>
-      <label className="form-row">Project code<input name="code" required pattern=".*\S.*" maxLength={50} /></label>
-      <button className="btn" disabled={busy}>{busy ? "Creating…" : "Create project and open schedule"}</button>
-    </form>
-    {error && <p role="alert">{error}</p>}
-  </section>;
-}
-
 export function ClientDetail() {
   const { clientId } = useParams();
   const { setCurrentProjectId } = useCurrentProject();
-  const [revision, setRevision] = useState(0);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -85,7 +53,7 @@ export function ClientDetail() {
       if (active) setOverview(data);
     }).catch(err => { if (active) setError(err.message || "Unable to load client."); });
     return () => { active = false; };
-  }, [clientId, revision]);
+  }, [clientId]);
 
   if (error) return <div className="page-error">{error} · <Link to="/clients">Back to clients</Link></div>;
   if (!overview || overview.client.id !== clientId) return <p className="page-loading">Loading client details…</p>;
@@ -100,9 +68,9 @@ export function ClientDetail() {
         <dt>Address</dt><dd>{client.address || "—"}</dd>
         <dt>Notes</dt><dd style={{ whiteSpace: "pre-wrap" }}>{client.notes || "—"}</dd>
       </dl>
-      {projects.length ? <ClientSchedules key={client.id} clientId={client.id} /> :
-        <FirstProject key={client.id} client={client} onCreated={() => setRevision(value => value + 1)} />}
-      {projects.length > 0 && <h2>Projects ({projects.length})</h2>}
+      <ClientSchedules key={client.id} clientId={client.id} />
+      <h2>Projects ({projects.length})</h2>
+      {projects.length === 0 && <p className="empty-state">No projects available for this client.</p>}
       {projects.map(p => (
         <section key={p.id} className="card">
           <h3><Link to={`/projects/${p.id}/dashboard`} onClick={() => setCurrentProjectId(p.id)}>{p.name}</Link></h3>
