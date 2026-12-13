@@ -1,100 +1,74 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { groups as templateCategories } from "../services/templateCategories";
 import { ProjectSelector } from "../components/ProjectSelector";
 import { useAuth } from "../hooks/useAuth";
-import { CurrentProjectProvider } from "../hooks/useCurrentProject";
+import { clientsApi } from "../services/api";
+import type { Client } from "../types";
+import { CurrentProjectProvider, useCurrentProject } from "../hooks/useCurrentProject";
 
-interface NavItem {
-  to: string;
-  subItem?: boolean;
-  label: string;
+function MenuLink({ to, label, child = false, end = false }: {
+  to: string; label: string; child?: boolean; end?: boolean;
+}) {
+  return <NavLink to={to} end={end}
+    className={({ isActive }) => "sidebar-link nested" + (child ? " sub-item" : "") + (isActive ? " active" : "")}>
+    {label}
+  </NavLink>;
 }
 
-interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: "Portfolio",
-    items: [
-      { to: "/clients", label: "Clients" },
-      { to: "/projects", label: "Projects" },
-    ],
-  },
-  {
-    label: "Validation",
-    items: [
-      { to: "/templates", label: "Document Templates" },
-      ...templateCategories.map(group => ({ to: `/templates/${group.slug}`, label: group.title, subItem: true })),
-    ],
-  },
-  {
-    label: "Knowledge",
-    items: [{ to: "/knowledge", label: "Knowledge Library" }],
-  },
-  {
-    label: "System",
-    items: [
-      { to: "/admin", label: "Administration" },
-      { to: "/users", label: "User Management" },
-      { to: "/notifications", label: "Notifications" },
-      { to: "/settings", label: "Settings" },
-    ],
-  },
-];
-
-const STORAGE_KEY = "cqvip_sidebar_expanded";
-
-function loadExpandedState(): Record<string, boolean> {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
-  } catch {
-    // fall through to default
-  }
-  return Object.fromEntries(NAV_GROUPS.map((g) => [g.label, true]));
-}
-
-function SidebarNavGroup({ group }: { group: NavGroup }) {
-  const location = useLocation();
-  const containsActive = group.items.some((item) => location.pathname === item.to || location.pathname.startsWith(item.to + "/"));
-  const [expandedState, setExpandedState] = useState(loadExpandedState);
-  const expanded = expandedState[group.label] ?? true;
-
-  function toggle() {
-    const next = { ...expandedState, [group.label]: !expanded };
-    setExpandedState(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  }
-
-  const showItems = expanded || containsActive;
-
-  return (
-    <div className="sidebar-group">
-      <button type="button" className="sidebar-group-header" onClick={toggle}>
-        {group.label}
-        <span className={"sidebar-group-chevron" + (showItems ? " expanded" : "")}>▶</span>
+function MenuBranch({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(() => pathname.startsWith(to + "/"));
+  const menuId = "menu-" + to.slice(1);
+  return <div>
+    <div className="sidebar-branch">
+      <MenuLink to={to} label={label} end />
+      <button type="button" aria-label={`${open ? "Collapse" : "Expand"} ${label}`} aria-expanded={open}
+        aria-controls={menuId} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true" className={"sidebar-group-chevron" + (open ? " expanded" : "")}>▶</span>
       </button>
-      {showItems && (
-        <div className="sidebar-group-items">
-          {group.items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/templates"}
-              className={({ isActive }) => "sidebar-link nested" + (item.subItem ? " sub-item" : "") + (isActive ? " active" : "")}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </div>
-      )}
     </div>
-  );
+    <div id={menuId} hidden={!open}>{open && <div className="sidebar-group-items">{children}</div>}</div>
+  </div>;
+}
+
+function ClientLinks() {
+  const [clients, setClients] = useState<Client[] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    clientsApi.list().then(items => { if (active) setClients(items); })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, []);
+  if (error || !clients?.length) return <small className="sidebar-status" role="status">
+    {error ? "Could not load clients." : clients ? "No clients yet." : "Loading clients…"}
+  </small>;
+  return <>{clients.map(c => <MenuLink key={c.id} to={`/clients/${c.id}`} label={c.name} child />)}</>;
+}
+
+function SidebarNavigation() {
+  const { projects, loading } = useCurrentProject();
+  return <nav className="sidebar-nav" aria-label="Main menu">
+    <div className="sidebar-group-header">Portfolio</div>
+    <MenuBranch to="/clients" label="Clients"><ClientLinks /></MenuBranch>
+    <MenuBranch to="/projects" label="Projects">
+      {projects.map(p => <MenuLink key={p.id} to={`/projects/${p.id}/dashboard`} label={p.name} child />)}
+      {!projects.length && <small className="sidebar-status">{loading ? "Loading projects…" : "No projects yet."}</small>}
+    </MenuBranch>
+    <div className="sidebar-group-header">Validation</div>
+    <MenuBranch to="/templates" label="Document Templates">
+      {templateCategories.map(c => <MenuLink key={c.slug} to={`/templates/${c.slug}`} label={c.title} child />)}
+    </MenuBranch>
+    <div className="sidebar-group-header">Knowledge</div>
+    <MenuLink to="/knowledge" label="Knowledge Library" />
+    <div className="sidebar-group-header">System</div>
+    <MenuLink to="/admin" label="Administration" />
+    <MenuLink to="/users" label="User Management" />
+    <MenuLink to="/notifications" label="Notifications" />
+    <MenuLink to="/settings" label="Settings" />
+  </nav>;
 }
 
 function getInitials(name: string | undefined): string {
@@ -120,11 +94,7 @@ export function MainLayout() {
         {mobileNavOpen && <div className="sidebar-overlay" onClick={() => setMobileNavOpen(false)} />}
         <aside className={"sidebar" + (mobileNavOpen ? " mobile-open" : "")}>
           <div className="sidebar-brand">CQVIP</div>
-          <nav className="sidebar-nav">
-            {NAV_GROUPS.map((group) => (
-              <SidebarNavGroup key={group.label} group={group} />
-            ))}
-          </nav>
+          <SidebarNavigation />
         </aside>
         <div className="app-main">
           <header className="app-header">

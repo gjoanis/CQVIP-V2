@@ -188,9 +188,22 @@ h3 {
   transition: color 0.12s ease;
 }
 
-.sidebar-group-header:hover {
-  color: #fff;
+.sidebar-group-header { cursor: default; }
+.sidebar-branch { display: flex; align-items: stretch; }
+.sidebar-branch .sidebar-link { flex: 1; }
+.sidebar-branch button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
 }
+.sidebar-branch button:hover { background: var(--color-sidebar-active); color: white; }
+.sidebar-status { padding: 6px 12px 6px 34px; color: var(--color-sidebar-text); }
 
 .sidebar-group-chevron {
   transition: transform 0.15s ease;
