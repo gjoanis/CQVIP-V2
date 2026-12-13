@@ -154,6 +154,13 @@ h3 {
   font-size: 0.86rem;
 }
 
+.sidebar-link.sub-item {
+  padding-left: 34px;
+  font-size: .8rem;
+}
+
+.sidebar { overflow-y: auto; }
+
 .sidebar-group {
   display: flex;
   flex-direction: column;

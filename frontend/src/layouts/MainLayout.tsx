@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { groups as templateCategories } from "../services/templateCategories";
 import { ProjectSelector } from "../components/ProjectSelector";
 import { useAuth } from "../hooks/useAuth";
 import { CurrentProjectProvider } from "../hooks/useCurrentProject";
 
 interface NavItem {
   to: string;
+  subItem?: boolean;
   label: string;
 }
 
@@ -27,6 +29,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Validation",
     items: [
       { to: "/templates", label: "Document Templates" },
+      ...templateCategories.map(group => ({ to: `/templates/${group.slug}`, label: group.title, subItem: true })),
     ],
   },
   {
@@ -82,7 +85,8 @@ function SidebarNavGroup({ group }: { group: NavGroup }) {
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => "sidebar-link nested" + (isActive ? " active" : "")}
+              end={item.to === "/templates"}
+              className={({ isActive }) => "sidebar-link nested" + (item.subItem ? " sub-item" : "") + (isActive ? " active" : "")}
             >
               {item.label}
             </NavLink>

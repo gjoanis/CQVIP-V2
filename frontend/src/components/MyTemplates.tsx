@@ -3,7 +3,7 @@ import { api } from "../services/apiClient";
 
 export interface Template { id: string; title: string; filename: string; location: string | null }
 
-export function MyTemplates({ locations, onAdded }: { locations: string[]; onAdded: (item: Template) => void }) {
+export function MyTemplates({ locations, defaultLocation, onAdded }: { defaultLocation?: string; locations: string[]; onAdded: (item: Template) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -29,7 +29,7 @@ export function MyTemplates({ locations, onAdded }: { locations: string[]; onAdd
     <form className="form-inline" onSubmit={add}>
       <label className="form-row">Template name (optional)<input name="title" maxLength={255} /></label>
       <label className="form-row">Template file (up to 32 MB)<input name="file" type="file" required /></label>
-      <label className="form-row">Location<select name="location" defaultValue="" required>
+      <label className="form-row">Location<select name="location" defaultValue={defaultLocation ?? ""} required>
         <option value="" disabled>Select a location</option>
         {locations.map(name => <option key={name}>{name}</option>)}
       </select></label>

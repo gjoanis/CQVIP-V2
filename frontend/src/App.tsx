@@ -62,7 +62,7 @@ export default function App() {
           <Route path="workspace" element={<ProjectWorkspace />} />
           <Route path="systems" element={<Systems />} />
           <Route path="documents" element={<Documents />} />
-          <Route path="templates" element={<DocumentTemplates />} />
+          <Route path="templates/:category?" element={<DocumentTemplates />} />
           <Route path="documents/:id" element={<DocumentView />} />
           <Route path="requirements" element={<Requirements />} />
           <Route path="requirements/:id" element={<RequirementWorkspace />} />
