@@ -21,16 +21,12 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/clients", label: "Clients" },
       { to: "/projects", label: "Projects" },
-      { to: "/trends", label: "Trends & Best Practices" },
-      { to: "/workspace", label: "Project Workspace" },
-      { to: "/systems", label: "Systems & Processes" },
     ],
   },
   {
     label: "Validation",
     items: [
       { to: "/templates", label: "Document Templates" },
-      { to: "/requirements", label: "Requirements" },
     ],
   },
   {
@@ -62,7 +58,7 @@ function loadExpandedState(): Record<string, boolean> {
 
 function SidebarNavGroup({ group }: { group: NavGroup }) {
   const location = useLocation();
-  const containsActive = group.items.some((item) => location.pathname === item.to);
+  const containsActive = group.items.some((item) => location.pathname === item.to || location.pathname.startsWith(item.to + "/"));
   const [expandedState, setExpandedState] = useState(loadExpandedState);
   const expanded = expandedState[group.label] ?? true;
 

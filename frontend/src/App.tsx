@@ -53,7 +53,8 @@ export default function App() {
           }
         >
           <Route index element={<Navigate to="/clients" replace />} />
-          <Route path="trends" element={<Trends />} />
+          <Route path="trends" element={<Navigate to="/admin/trends" replace />} />
+          <Route path="admin/trends" element={<Trends />} />
           <Route path="clients" element={<Clients />} />
           <Route path="clients/:clientId" element={<ClientDetail />} />
           <Route path="projects" element={<Projects />} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { Link } from "react-router-dom";
 import { DataTable } from "../components/DataTable";
 import { administrationApi } from "../services/api";
 import { ApiError } from "../services/apiClient";
@@ -22,6 +23,7 @@ export function Administration() {
     <div>
       <div className="page-header">
         <h1>Administration</h1>
+        <Link to="/admin/trends">Trends &amp; Best Practices</Link>
       </div>
       {error && <div className="page-error">{error}</div>}
 
