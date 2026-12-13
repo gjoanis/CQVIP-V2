@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { DataTable } from "../components/DataTable";
@@ -85,7 +86,7 @@ export function Clients() {
           rowKey={(c) => c.id}
           emptyMessage="No clients yet — add one above."
           columns={[
-            { header: "Name", render: (c) => c.name, sortValue: (c) => c.name },
+            { header: "Name", render: (c) => <Link to={`/clients/${c.id}`}>{c.name}</Link>, sortValue: (c) => c.name },
             { header: "Industry", render: (c) => c.industry || "—", sortValue: (c) => c.industry },
             { header: "Contact", render: (c) => c.contact_email || "—", sortValue: (c) => c.contact_email },
             {

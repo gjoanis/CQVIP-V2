@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import get_current_user, get_db
+from app.models.user import User
+from app.services.client_overview import ProjectDetail, project_details
 from app.services.client_service import ClientService
 
 router = APIRouter(prefix="/clients", tags=["clients"])
@@ -46,3 +48,14 @@ def update_client(client_id: str, payload: ClientIn, db: Session = Depends(get_d
 @router.delete("/{client_id}", status_code=204)
 def delete_client(client_id: str, db: Session = Depends(get_db)):
     ClientService(db).delete(client_id)
+
+
+class ClientOverview(BaseModel):
+    client: ClientOut
+    projects: list[ProjectDetail]
+
+
+@router.get("/{client_id}/overview", response_model=ClientOverview)
+def client_overview(client_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    client = ClientService(db).get(client_id)
+    return ClientOverview(client=ClientOut.model_validate(client), projects=project_details(db, user.id, client_id))

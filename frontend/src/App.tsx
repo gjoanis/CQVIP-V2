@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { MainLayout } from "./layouts/MainLayout";
 import { Administration } from "./pages/Administration";
+import { ClientDetail } from "./pages/ClientDetail";
 import { Clients } from "./pages/Clients";
 import { Dashboard } from "./pages/Dashboard";
 import { DocumentView } from "./pages/DocumentView";
@@ -55,6 +56,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="trends" element={<Trends />} />
           <Route path="clients" element={<Clients />} />
+          <Route path="clients/:clientId" element={<ClientDetail />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:projectId/dashboard" element={<ProjectDashboard />} />
           <Route path="workspace" element={<ProjectWorkspace />} />

@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import { DataTable } from "../components/DataTable";
+import { useCurrentProject } from "../hooks/useCurrentProject";
+import { api } from "../services/apiClient";
+import type { Client, Project } from "../types";
+
+interface Deliverable {
+  id: string; name: string; kind: string; status: string; reference: string; activity: string;
+}
+interface ScheduleEntry {
+  id: string; name: string; kind: string; status: string;
+  start: string | null; planned: string | null; finish: string | null; actual: string | null;
+}
+interface Overview {
+  client: Client;
+  projects: (Project & {
+    actual_end_date: string | null;
+    deliverables: Deliverable[];
+    schedule: ScheduleEntry[];
+  })[];
+}
+
+export function ClientDetail() {
+  const { clientId } = useParams();
+  const { setCurrentProjectId } = useCurrentProject();
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    setOverview(null);
+    setError("");
+    api.get<Overview>(`/clients/${clientId}/overview`).then(data => {
+      if (active) setOverview(data);
+    }).catch(err => { if (active) setError(err.message || "Unable to load client."); });
+    return () => { active = false; };
+  }, [clientId]);
+
+  if (error) return <div className="page-error">{error} · <Link to="/clients">Back to clients</Link></div>;
+  if (!overview || overview.client.id !== clientId) return <p className="page-loading">Loading client details…</p>;
+  const { client, projects } = overview;
+  return (
+    <div>
+      <Link to="/clients">← Clients</Link>
+      <div className="page-header"><h1>{client.name}</h1></div>
+      <dl>
+        <dt>Industry</dt><dd>{client.industry || "—"}</dd>
+        <dt>Contact</dt><dd>{[client.contact_name, client.contact_email].filter(Boolean).join(" · ") || "—"}</dd>
+        <dt>Address</dt><dd>{client.address || "—"}</dd>
+        <dt>Notes</dt><dd style={{ whiteSpace: "pre-wrap" }}>{client.notes || "—"}</dd>
+      </dl>
+      <h2>Projects ({projects.length})</h2>
+      {projects.length === 0 && <p className="empty-state">No projects available for this client.</p>}
+      {projects.map(p => (
+        <section key={p.id} className="card">
+          <h3><Link to={`/projects/${p.id}/dashboard`} onClick={() => setCurrentProjectId(p.id)}>{p.name}</Link></h3>
+          <p>{p.code} · {p.status.replaceAll("_", " ")}</p>
+          {p.description && <p>{p.description}</p>}
+          <p>Start: {p.start_date || "—"} · Target finish: {p.target_end_date || "—"} · Actual finish: {p.actual_end_date || "—"}</p>
+          <h4>Deliverables</h4>
+          <DataTable rows={p.deliverables} rowKey={r => r.kind + r.id} emptyMessage="No deliverables recorded." columns={[
+            { header: "Deliverable", render: r => r.name, sortValue: r => r.name },
+            { header: "Type", render: r => r.kind },
+            { header: "Status", render: r => r.status.replaceAll("_", " ") },
+            { header: "Reference", render: r => r.reference || "—" },
+            { header: "Related activity", render: r => r.activity || "—" },
+          ]} />
+          <h4>Deliverables schedule</h4>
+          <DataTable rows={p.schedule} rowKey={r => r.kind + r.id} emptyMessage="No schedule entries recorded." columns={[
+            { header: "Activity or milestone", render: r => r.name, sortValue: r => r.name },
+            { header: "Type", render: r => r.kind },
+            { header: "Start", render: r => r.start || "—" },
+            { header: "Planned / due", render: r => r.planned || "—", sortValue: r => r.planned || "9999" },
+            { header: "Finish", render: r => r.finish || "—" },
+            { header: "Actual / completed", render: r => r.actual || "—" },
+            { header: "Status", render: r => r.status.replaceAll("_", " ") },
+          ]} />
+        </section>
+      ))}
+    </div>
+  );
+}
