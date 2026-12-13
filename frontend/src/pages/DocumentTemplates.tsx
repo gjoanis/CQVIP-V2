@@ -20,9 +20,20 @@ const groups = [
     ["Process FMEA (pFMEA)", "process-pfmea.xlsx", "/fmea"],
     ["Traceability Matrix", "traceability-matrix.xlsx", "/traceability"],
   ] },
-  { title: "SOPs & Work Instructions", templates: [] },
-  { title: "Cleaning Validation", templates: [] },
-  { title: "Process Validation", templates: [] },
+  { title: "SOPs & Work Instructions", templates: [
+    ["Standard Operating Procedure (SOP)", "standard-operating-procedure.docx"],
+    ["Work Instruction (WI)", "work-instruction.docx"],
+  ] },
+  { title: "Cleaning Validation", templates: [
+    ["Cleaning Validation Plan", "cleaning-validation-plan.docx"],
+    ["Cleaning Validation Protocol", "cleaning-validation-protocol.docx"],
+    ["Cleaning Validation Summary Report", "cleaning-validation-report.docx"],
+  ] },
+  { title: "Process Validation", templates: [
+    ["Process Validation Plan", "process-validation-plan.docx"],
+    ["Process Performance Qualification (PPQ) Protocol", "process-validation-protocol.docx"],
+    ["Process Validation Summary Report", "process-validation-report.docx"],
+  ] },
 ];
 
 const locations = groups.map(group => group.title);
