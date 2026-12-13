@@ -127,9 +127,6 @@ export function MainLayout() {
         <aside className={"sidebar" + (mobileNavOpen ? " mobile-open" : "")}>
           <div className="sidebar-brand">CQVIP</div>
           <nav className="sidebar-nav">
-            <NavLink to="/" end className={({ isActive }) => "sidebar-link" + (isActive ? " active" : "")}>
-              Dashboard
-            </NavLink>
             {NAV_GROUPS.map((group) => (
               <SidebarNavGroup key={group.label} group={group} />
             ))}

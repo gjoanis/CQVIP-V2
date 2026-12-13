@@ -7,7 +7,6 @@ import { MainLayout } from "./layouts/MainLayout";
 import { Administration } from "./pages/Administration";
 import { ClientDetail } from "./pages/ClientDetail";
 import { Clients } from "./pages/Clients";
-import { Dashboard } from "./pages/Dashboard";
 import { DocumentView } from "./pages/DocumentView";
 import { DocumentTemplates } from "./pages/DocumentTemplates";
 import { Documents } from "./pages/Documents";
@@ -53,7 +52,7 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Dashboard />} />
+          <Route index element={<Navigate to="/clients" replace />} />
           <Route path="trends" element={<Trends />} />
           <Route path="clients" element={<Clients />} />
           <Route path="clients/:clientId" element={<ClientDetail />} />

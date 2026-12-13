@@ -102,8 +102,8 @@ export function ProjectDashboard() {
 
   return (
     <div>
-      <Link to="/" className="back-link">
-        ← Back to Dashboard
+      <Link to="/projects" className="back-link">
+        ← Back to Projects
       </Link>
       <div className="page-header">
         <h1>Quality Compliance Readiness Dashboard — {activeProject.name}</h1>
