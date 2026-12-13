@@ -11,6 +11,7 @@ from app.api.routes import (
     clients,
     dashboard,
     documents,
+    document_templates,
     fmea,
     knowledge_library,
     notifications,
@@ -106,6 +107,7 @@ app.include_router(project_dashboard.router)
 app.include_router(project_workspace.router)
 app.include_router(systems.router)
 app.include_router(documents.router)
+app.include_router(document_templates.router)
 app.include_router(requirements.router)
 app.include_router(risk_register.router)
 app.include_router(fmea.router)

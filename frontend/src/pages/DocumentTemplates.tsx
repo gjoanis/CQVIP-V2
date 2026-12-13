@@ -1,3 +1,4 @@
+import { MyTemplates } from "../components/MyTemplates";
 import { Link } from "react-router-dom";
 
 const groups = [
@@ -19,6 +20,7 @@ export function DocumentTemplates() {
   return (
     <div>
       <div className="page-header"><h1>Document Templates</h1></div>
+      <MyTemplates />
       <p>Select an editable copy and replace the blue prompts with your project details.</p>
       {groups.map(({ title, templates }) => (
         <section key={title}>
