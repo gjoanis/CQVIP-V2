@@ -6,7 +6,10 @@ import { useCurrentProject } from "../hooks/useCurrentProject";
 import { api } from "../services/apiClient";
 import type { Client, Project } from "../types";
 
+const sections = ["Facilities", "Utilities", "Equipment", "Process Validation", "Computerized Systems", "General"];
+
 interface Deliverable {
+  section?: string;
   id: string; name: string; kind: string; status: string; reference: string; activity: string;
 }
 interface ScheduleEntry {
@@ -59,13 +62,22 @@ export function ClientDetail() {
           {p.description && <p>{p.description}</p>}
           <p>Start: {p.start_date || "—"} · Target finish: {p.target_end_date || "—"} · Actual finish: {p.actual_end_date || "—"}</p>
           <h4>Deliverables</h4>
-          <DataTable rows={p.deliverables} rowKey={r => r.kind + r.id} emptyMessage="No deliverables recorded." columns={[
-            { header: "Deliverable", render: r => r.name, sortValue: r => r.name },
-            { header: "Type", render: r => r.kind },
-            { header: "Status", render: r => r.status.replaceAll("_", " ") },
-            { header: "Reference", render: r => r.reference || "—" },
-            { header: "Related activity", render: r => r.activity || "—" },
-          ]} />
+          {sections.map(section => {
+            const rows = p.deliverables.filter(item => (item.section || "General") === section);
+            if (rows.length === 0 && ["General", "Computerized Systems"].includes(section)) return null;
+            return (
+              <section key={section}>
+                <h5>{section} ({rows.length})</h5>
+                <DataTable rows={rows} rowKey={r => r.kind + r.id} emptyMessage="No deliverables recorded in this section." columns={[
+                  { header: "Deliverable", render: r => r.name, sortValue: r => r.name },
+                  { header: "Type", render: r => r.kind },
+                  { header: "Status", render: r => r.status.replaceAll("_", " ") },
+                  { header: "Reference", render: r => r.reference || "—" },
+                  { header: "Related activity", render: r => r.activity || "—" },
+                ]} />
+              </section>
+            );
+          })}
           <h4>Deliverables schedule</h4>
           <DataTable rows={p.schedule} rowKey={r => r.kind + r.id} emptyMessage="No schedule entries recorded." columns={[
             { header: "Activity or milestone", render: r => r.name, sortValue: r => r.name },

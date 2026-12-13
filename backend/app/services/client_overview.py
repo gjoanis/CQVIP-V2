@@ -1,14 +1,40 @@
+from collections import defaultdict
 from datetime import date
+import re
 
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Deadline, Document, FmeaAnalysis, Milestone, ProjectPhase, Protocol, Report, ValidationActivity
+from app.models import Deadline, Document, FmeaAnalysis, Milestone, ProjectPhase, Protocol, Report, Requirement, System, Traceability, ValidationActivity
 from app.repositories.project_repository import ProjectRepository
 
 
+SYSTEM_SECTIONS = {
+    "facility_system": "Facilities",
+    "utility_system": "Utilities",
+    "equipment": "Equipment",
+    "process": "Process Validation",
+    "computerized_system": "Computerized Systems",
+}
+SECTION_TERMS = {
+    "Facilities": r"\bfacilit(?:y|ies)\b",
+    "Utilities": r"\butilit(?:y|ies)\b",
+    "Equipment": r"\bequipment\b",
+    "Process Validation": r"\b(?:process validation|process performance qualification|ppq)\b",
+    "Computerized Systems": r"\b(?:computerized systems?|computer system validation|csv)\b",
+}
+
+
+def deliverable_section(system_types, label):
+    sections = {SYSTEM_SECTIONS.get(t, "General") for t in system_types}
+    if not sections:
+        sections = {section for section, term in SECTION_TERMS.items() if re.search(term, label, re.I)}
+    return next(iter(sections)) if len(sections) == 1 else "General"
+
+
 class Deliverable(BaseModel):
+    section: str
     id: str
     name: str
     kind: str
@@ -53,17 +79,36 @@ def project_details(db: Session, owner_id: str, client_id: str) -> list[ProjectD
     def records(model):
         return db.scalars(select(model).where(model.project_id.in_(ids)))
 
+    systems = {(s.project_id, s.id): s.system_type for s in records(System)}
+    protocol_systems = defaultdict(set)
+    links = (
+        select(Traceability.project_id, Traceability.protocol_id, Requirement.system_id)
+        .join(Requirement, Requirement.id == Traceability.requirement_id)
+        .where(Traceability.project_id.in_(ids), Requirement.project_id == Traceability.project_id,
+               Traceability.protocol_id.is_not(None), Requirement.system_id.is_not(None))
+        .distinct()
+    )
+    for project_id, protocol_id, system_id in db.execute(links):
+        system_type = systems.get((project_id, system_id))
+        if system_type:
+            protocol_systems[project_id, protocol_id].add(system_type)
+
+    def linked_section(record, label):
+        system_type = systems.get((record.project_id, record.system_id))
+        return deliverable_section([system_type] if system_type else [], label)
+
     for d in records(Document):
         details[d.project_id].deliverables.append(Deliverable(
-            id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
+            section=linked_section(d, d.name), id=d.id, name=d.name, kind="Document", status=d.status, reference=f"{d.doc_type} · v{d.version}"))
     for r in records(Report):
         details[r.project_id].deliverables.append(Deliverable(
-            id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))
+            section=deliverable_section([], r.title), id=r.id, name=r.title, kind="Report", status="Generated", reference=r.generated_at.date().isoformat()))
     for f in records(FmeaAnalysis):
-        details[f.project_id].deliverables.append(Deliverable(id=f.id, name=f.title, kind="FMEA", status=f.status))
+        details[f.project_id].deliverables.append(Deliverable(section=linked_section(f, f.title), id=f.id, name=f.title, kind="FMEA", status=f.status))
     protocols = select(Protocol, ValidationActivity).join(Protocol.validation_activity).where(ValidationActivity.project_id.in_(ids))
     for p, activity in db.execute(protocols):
         details[activity.project_id].deliverables.append(Deliverable(
+            section=deliverable_section(protocol_systems[activity.project_id, p.id], f"{p.title} {activity.name}"),
             id=p.id, name=p.title, kind="Protocol", status=p.status, reference=f"{p.protocol_number} · v{p.version}", activity=activity.name))
     for a in records(ValidationActivity):
         details[a.project_id].schedule.append(ScheduleEntry(
