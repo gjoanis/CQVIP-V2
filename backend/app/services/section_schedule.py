@@ -10,13 +10,14 @@ from app.services.client_overview import deliverable_section
 SECTIONS = (
     "Design Specifications", "Room Design Specifications (RDS)",
     "Piping and Instrumentation Diagrams (P&ID)", "System Impact Assessment (SIA)",
-    "Process FMEA (pFMEA)", "Facilities & Utilities", "Equipment",
-    "Computer System Validation", "Process Validation", "SOPs & Work Instructions", "General",
+    "Process FMEA (pFMEA)", "Facilities", "Utilities", "Equipment",
+    "Computer System Validation (CSV)", "Process Validation", "SOPs & Work Instructions",
 )
 
 
 def phase_id(project_id: str, section: str) -> str:
-    return str(uuid5(NAMESPACE_URL, f"cqvip:section-schedule:{project_id}:{section}"))
+    key = "Computer System Validation" if section == "Computer System Validation (CSV)" else section
+    return str(uuid5(NAMESPACE_URL, f"cqvip:section-schedule:{project_id}:{key}"))
 
 
 def portfolio(db: Session, owner_id: str, client_id: str | None = None):
@@ -45,6 +46,13 @@ def portfolio(db: Session, owner_id: str, client_id: str | None = None):
             section = name if name in SECTIONS else deliverable_section([], name)
             if model is ProjectPhase and record_id == phase_id(pid, section):
                 explicit[pid, section] = (begin, finish)
+                continue
+            if name == "Facilities & Utilities":
+                for shared in ("Facilities", "Utilities"):
+                    tasks.setdefault((pid, shared), []).append(dict(id=record_id, name=name, start=begin, deadline=finish))
+                    dates = projects[pid]["dates"]
+                    first, last = dates.get(shared, (None, None))
+                    dates[shared] = (min(filter(None, (begin, first)), default=None), max(filter(None, (finish, last)), default=None))
                 continue
             tasks.setdefault((pid, section), []).append(dict(id=record_id, name=name, start=begin, deadline=finish))
             dates = projects[pid]["dates"]

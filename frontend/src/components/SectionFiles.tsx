@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent } from "react";
 import { api, downloadFile } from "../services/apiClient";
+import { deliverableProject } from "../services/clientDeliverables";
 import type { DocumentItem } from "../types";
 
-export function SectionUpload({ projectId, section, onSaved }: {
-  projectId: string; section: string; onSaved: (doc: DocumentItem) => void;
+export function SectionUpload({ projectId, clientId, section, onSaved }: {
+  projectId: string; clientId?: string; section: string; onSaved: (doc: DocumentItem) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -20,7 +21,7 @@ export function SectionUpload({ projectId, section, onSaved }: {
         if (file.size > 32 * 1024 * 1024) throw new Error("Maximum file size is 32 MB.");
         const form = new FormData();
         form.append("file", file);
-        const query = new URLSearchParams({ project_id: projectId, section });
+        const query = new URLSearchParams({ project_id: await deliverableProject(projectId, clientId), section });
         const doc = await api.upload<DocumentItem>(`/documents/section-files?${query}`, form);
         onSaved(doc);
         saved++;

@@ -1,4 +1,9 @@
 from datetime import date
+from uuid import NAMESPACE_URL, uuid5
+
+from sqlalchemy import select
+from app.models import Client, Project
+from app.services.project_service import ProjectService
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -83,3 +88,15 @@ def update_section_dates(payload: SectionDates, project_id: str = Depends(requir
     if payload.start and payload.deadline and payload.deadline < payload.start:
         raise HTTPException(422, "Deadline must be on or after the start date.")
     save_dates(db, project_id, payload.name, payload.start, payload.deadline)
+
+@router.put("/{client_id}/deliverable-workspace")
+def deliverable_workspace(client_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    client = db.scalar(select(Client).where(Client.id == client_id).with_for_update())
+    if client is None:
+        raise HTTPException(404, "Client not found.")
+    key = uuid5(NAMESPACE_URL, f"cqvip:client-deliverables:{user.id}:{client_id}").hex
+    project = db.get(Project, key)
+    if project is None:
+        project = ProjectService(db).create(id=key, code=f"DEL-{key}", name="Client deliverables",
+            client_id=client_id, owner_id=user.id, actor_user_id=user.id)
+    return {"id": project.id}

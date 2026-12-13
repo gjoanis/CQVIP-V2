@@ -15,23 +15,24 @@ FACILITIES_AND_UTILITIES = "Facilities & Utilities"
 
 
 def canonical_section(section: str | None) -> str | None:
-    if section in {"Facilities", "Utilities"}:
-        return FACILITIES_AND_UTILITIES
+    if section == "Computer System Validation":
+        return "Computer System Validation (CSV)"
     return section
 
 
 SYSTEM_SECTIONS = {
-    "facility_system": FACILITIES_AND_UTILITIES,
-    "utility_system": FACILITIES_AND_UTILITIES,
+    "facility_system": "Facilities",
+    "utility_system": "Utilities",
     "equipment": "Equipment",
     "process": "Process Validation",
-    "computerized_system": "Computer System Validation",
+    "computerized_system": "Computer System Validation (CSV)",
 }
 SECTION_TERMS = {
-    FACILITIES_AND_UTILITIES: r"\b(?:facilit(?:y|ies)|utilit(?:y|ies))\b",
+    "Facilities": r"\bfacilit(?:y|ies)\b",
+    "Utilities": r"\butilit(?:y|ies)\b",
     "Equipment": r"\bequipment\b",
     "Process Validation": r"\b(?:process validation|process performance qualification|ppq)\b",
-    "Computer System Validation": r"\b(?:computerized systems?|computer system validation|csv)\b",
+    "Computer System Validation (CSV)": r"\b(?:computerized systems?|computer system validation|csv)\b",
 }
 
 
@@ -42,7 +43,7 @@ DOCUMENT_SECTIONS = {
     "PFMEA": "Process FMEA (pFMEA)",
     "RDS": "Room Design Specifications (RDS)",
     "P&ID": "Piping and Instrumentation Diagrams (P&ID)",
-    "CSV": "Computer System Validation",
+    "CSV": "Computer System Validation (CSV)",
     "DS": "Design Specifications",
     "HDS": "Design Specifications",
     "SDS": "Design Specifications",

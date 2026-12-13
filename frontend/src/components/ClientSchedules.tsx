@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./ClientSchedules.css";
+import { deliverableProject, deliverableSections } from "../services/clientDeliverables";
 import { api } from "../services/apiClient";
 
 interface Dates { name: string; start: string | null; deadline: string | null }
@@ -43,8 +44,8 @@ function duration(row: Dates) {
   return dayNumber(row.deadline) - dayNumber(row.start) + 1;
 }
 
-function ScheduleRow({ projectId, section, axis, color, onSave }: {
-  projectId: string; section: Section; axis: Axis; color: string; onSave: (dates: Dates) => void;
+function ScheduleRow({ projectId, clientId, section, axis, color, onSave }: {
+  projectId: string; clientId: string; section: Section; axis: Axis; color: string; onSave: (dates: Dates) => void;
 }) {
   const saved = section;
   const [expanded, setExpanded] = useState(false);
@@ -59,7 +60,7 @@ function ScheduleRow({ projectId, section, axis, color, onSave }: {
     setBusy(true);
     setError("");
     try {
-      await api.put(`/clients/schedules/${projectId}`, draft);
+      await api.put(`/clients/schedules/${await deliverableProject(projectId, clientId)}`, draft);
       onSave(draft);
       setDraft(null);
     } catch (err) {
@@ -107,25 +108,25 @@ export function ClientSchedules({ clientId }: { clientId: string }) {
     let active = true;
     const query = "?client_id=" + encodeURIComponent(clientId);
     api.get<ProjectSchedule[]>("/clients/schedules/portfolio" + query)
-      .then(data => { if (active) setProjects(data); })
+      .then(data => { if (active) setProjects(data.length ? data : [{ id: "", name: "", client_id: clientId, client_name: "",
+        sections: deliverableSections.map(name => ({ name, start: null, deadline: null })) }]); })
       .catch(err => { if (active) setError(err.message || "Could not load schedules."); });
     return () => { active = false; };
   }, [clientId]);
   return <section>
     <h2 id="schedule" ref={heading} tabIndex={-1} style={{ scrollMarginTop: "5rem" }}>Deliverables schedule</h2>
     {error ? <p role="alert">{error}</p> : !projects ? <p>Loading schedules…</p> :
-      projects.length === 0 ? <p>No client projects to schedule.</p> :
       projects.map(project => {
         const axis = timeAxis(project.sections);
         return <section className="card" key={project.id}>
-          <h3>{project.name}</h3>
+          {project.name && <h3>{project.name}</h3>}
           <div className="schedule-scroll" role="region" aria-label={`${project.name} Gantt schedule`} tabIndex={0}>
             <table className="schedule-grid"><thead><tr><th>Deliverable section</th><th>Planned start</th>
               <th>Calendar days</th><th>Deadline</th><th>Actions</th>
               <th className="schedule-axis"><div>{axis.ticks.map(day => <span key={day}>{new Date(day * DAY).toLocaleDateString(undefined,
                 {month: "short", day: "numeric", year: "2-digit", timeZone: "UTC"})}</span>)}</div></th>
             </tr></thead><tbody>{project.sections.map((section, i) =>
-              <ScheduleRow key={section.name} section={section} projectId={project.id} axis={axis} color={colors[i % colors.length]}
+              <ScheduleRow key={section.name} section={section} clientId={clientId} projectId={project.id} axis={axis} color={colors[i % colors.length]}
                 onSave={dates => setProjects(current => current?.map(p => p.id !== project.id ? p :
                   {...p, sections: p.sections.map(s => s.name === dates.name ? {...s, ...dates} : s)}) ?? null)} />
             )}</tbody></table>
